@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Journal | Harmonia</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+    }
+
+    body {
+        display: flex;
+        height: 100vh;
+        background: linear-gradient(145deg, #14001a, #2a0055);
+        color: white;
+        overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 220px;
+        background: rgba(25, 0, 45, 0.95);
+        padding: 25px 15px;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar h2 {
+        color: #ff5cd6;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .sidebar a {
+        color: #bbb;
+        text-decoration: none;
+        margin: 12px 0;
+        padding: 8px 15px;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+    }
+
+    /* Main */
+    .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 40px;
+        overflow-y: auto;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .new-entry-btn {
+        background: linear-gradient(90deg, #ff5cd6, #9b4dff);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+        background-clip: padding-box;
+        -webkit-background-clip: padding-box; /* compatibility */
+    }
+
+    .new-entry-btn:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+    .search-bar {
+        margin-bottom: 20px;
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: none;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .journal-entry {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        transition: 0.3s;
+    }
+
+    .journal-entry:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .entry-content {
+        flex: 1;
+    }
+
+    .entry-content h3 {
+        color: #fff;
+        margin-bottom: 5px;
+    }
+
+    .entry-content p {
+        color: #ccc;
+        font-size: 14px;
+    }
+
+    .mood {
+        background: #6633ff;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+
+    .tags span {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 4px 8px;
+        border-radius: 10px;
+        margin-right: 5px;
+        font-size: 12px;
+    }
+
+    .date {
+        font-size: 13px;
+        color: #999;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+    }
+
+    .modal-content {
+        background: #1f0036;
+        padding: 30px;
+        border-radius: 20px;
+        width: 400px;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-content h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #ff9eff;
+    }
+
+    .modal-content select,
+    .modal-content textarea,
+    .modal-content input {
+        width: 100%;
+        margin-bottom: 15px;
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .modal-content button {
+        width: 100%;
+        background: linear-gradient(90deg, #ff5cd6, #9b4dff);
+        border: none;
+        color: white;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+        background-clip: padding-box;
+        -webkit-background-clip: padding-box; /* compatibility */
+    }
+
+    .modal-content button:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+</style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Harmonia</h2>
+        <a href="#" class="active">Music Journal</a>
+        <a href="#">Home</a>
+        <a href="#">Search</a>
+        <a href="#">Your Library</a>
+        <a href="#">Sleep Timer</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1>Music Journal</h1>
+            <button class="new-entry-btn" id="newEntryBtn">+ New Entry</button>
+        </div>
+        <input type="text" class="search-bar" placeholder="Search journal entries...">
+        <div id="journalContainer">
+            <!-- Entries will appear here -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="entryModal">
+        <div class="modal-content">
+            <h2>Create Journal Entry</h2>
+            <select id="songSelect">
+                <option value="">Choose a song...</option>
+                <option>Midnight Dreams - Luna Eclipse</option>
+                <option>Neon Lights - Cyber Pulse</option>
+                <option>Ocean Calm - Synth Horizon</option>
+            </select>
+
+            <select id="moodSelect">
+                <option value="">How does this song make you feel?</option>
+                <option>Peaceful</option>
+                <option>Energetic</option>
+                <option>Melancholic</option>
+                <option>Romantic</option>
+            </select>
+
+            <textarea id="thoughts" placeholder="What memories or feelings does this song evoke?" rows="4"></textarea>
+            <input id="tags" placeholder="Tags (comma separated, e.g., relaxing, memories, nighttime)">
+            <button id="saveEntry">Save Entry</button>
+        </div>
+    </div>
+
+<script>
+    const newEntryBtn = document.getElementById("newEntryBtn");
+    const entryModal = document.getElementById("entryModal");
+    const saveEntryBtn = document.getElementById("saveEntry");
+    const journalContainer = document.getElementById("journalContainer");
+
+    newEntryBtn.addEventListener("click", () => {
+        entryModal.style.display = "flex";
+    });
+
+    entryModal.addEventListener("click", (e) => {
+        if (e.target === entryModal) {
+            entryModal.style.display = "none";
+        }
+    });
+
+    saveEntryBtn.addEventListener("click", () => {
+        const song = document.getElementById("songSelect").value;
+        const mood = document.getElementById("moodSelect").value;
+        const thoughts = document.getElementById("thoughts").value;
+        const tags = document.getElementById("tags").value.split(",").map(tag => tag.trim()).filter(Boolean);
+
+        if (!song || !mood || !thoughts) {
+            alert("Please fill out all fields!");
+            return;
+        }
+
+        const entry = document.createElement("div");
+        entry.classList.add("journal-entry");
+        const date = new Date().toLocaleDateString("en-GB");
+
+        entry.innerHTML = `
+            <div class="entry-content">
+                <h3>${song.split(" - ")[0]}</h3>
+                <p><strong>${song.split(" - ")[1] || ""}</strong></p>
+                <div class="mood">${mood}</div>
+                <p>${thoughts}</p>
+                <div class="tags">${tags.map(tag => `<span>${tag}</span>`).join("")}</div>
+            </div>
+            <div class="date">${date}</div>
+        `;
+
+        journalContainer.prepend(entry);
+        entryModal.style.display = "none";
+
+        // Clear fields
+        document.getElementById("songSelect").value = "";
+        document.getElementById("moodSelect").value = "";
+        document.getElementById("thoughts").value = "";
+        document.getElementById("tags").value = "";
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Words Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #18002c, #3d0072);
+      color: #fff;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      padding: 25px 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 35px;
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, #ff00cc, #3333ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .menu {
+      flex: 1;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      color: #ccc;
+      transition: 0.3s;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .menu-item i {
+      margin-right: 10px;
+    }
+
+    .playlist-section {
+      margin-top: 20px;
+    }
+
+    .playlist-title {
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 10px;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      cursor: pointer;
+      color: #ccc;
+      transition: 0.3s;
+    }
+
+    .playlist-item:hover {
+      color: #fff;
+    }
+
+    .playlist-item img {
+      width: 35px;
+      height: 35px;
+      border-radius: 6px;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .search-bar {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 25px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      width: 350px;
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+    }
+
+    /* Featured track */
+    .featured {
+      background: url('https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=800&q=60') center/cover;
+      height: 220px;
+      border-radius: 15px;
+      position: relative;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .featured::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.6) 100%);
+      z-index: 0;
+    }
+
+    .featured-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .featured-tag {
+      background: linear-gradient(90deg, #ff00cc, #3333ff);
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .featured h2 {
+      font-size: 28px;
+      margin: 5px 0;
+    }
+
+    .play-btn {
+      background: linear-gradient(90deg, #ff00cc, #3333ff);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    .play-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Popular section */
+    .section-title {
+      margin: 25px 0 15px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .cards {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      width: 150px;
+      flex: 0 0 auto;
+      cursor: pointer;
+      transition: 0.3s;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+    }
+
+    .card p {
+      padding: 10px;
+      font-size: 13px;
+      color: #ccc;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #4B0082; /* Deep purple */
+      color: white;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2em;
+      padding: 20px;
+    }
+
+    .tile-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tile {
+      width: 180px;
+      height: 180px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+    }
+
+    .tile:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="logo">🎵 <span>Music Words</span></div>
+    <div class="menu">
+      <div class="menu-item active">🏠 Home</div>
+      <div class="menu-item">🔍 Search</div>
+      <div class="menu-item">📚 Your Library</div>
+      <div class="menu-item">📝 Music Journal</div>
+      <div class="menu-item">⏰ Sleep Timer</div>
+    </div>
+
+    <div class="playlist-section">
+      <div class="playlist-title">Playlists</div>
+      <div class="playlist-item"><img src="https://images.unsplash.com/photo-1511376777868-611b54f68947?w=200" /> Chill Vibes</div>
+      <div class="playlist-item"><img src="https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?w=200" /> Workout Energy</div>
+      <div class="playlist-item"><img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?w=200" /> Late Night Sessions</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="search-bar">
+        <input type="text" placeholder="Search songs, artists, albums..." />
+      </div>
+      <div class="profile">
+        <span>🔔</span>
+        <img src="https://i.pravatar.cc/100?img=47" alt="Profile" />
+        <span id="userNameDisplay">User</span>
+      </div>
+    </div>
+
+    <div class="featured">
+      <div class="featured-content">
+        <div class="featured-tag">Featured Track</div>
+        <h2>Midnight Dreams</h2>
+        <p>Luna Eclipse</p>
+        <button class="play-btn">▶ Play Now</button>
+      </div>
+    </div>
+<div class="section-title">Popular Right Now</div>
+    <div class="cards">
+      <div class="card"><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200" /><p>Jazz Night</p></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=200" /><p>Electro Beats</p></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=200" /><p>Vinyl Dreams</p></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1497032205916-ac775f0649ae?w=200" /><p>Golden Mic</p></div>
+      <div class="card"><img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=200" /><p>Stage Vibes</p></div>
+    </div>
+    
